@@ -1,0 +1,19 @@
+﻿Navidad 10Minds: créditos
+
+Ladrido de la perrita dálmata
+  "Audio recording of the dog bark used as stimulus in the playback experiments",
+  de Neumann C, Agil M, Widdig A, Engelhardt A (2013), "Personality of Wild Male
+  Crested Macaques (Macaca nigra)", PLOS ONE, doi:10.1371/journal.pone.0069383.
+  Licencia: CC BY 2.5, https://creativecommons.org/licenses/by/2.5/
+  Cambios: recortado, filtrado y con el volumen ajustado.
+  https://commons.wikimedia.org/wiki/File:Personality-of-Wild-Male-Crested-Macaques-(Macaca-nigra)-pone.0069383.s001.oga
+
+Ladrido de la perrita negra
+  "Ladrido perro", de Edo.pt2. Dominio público (CC0).
+  https://commons.wikimedia.org/wiki/File:Ladrido_perro.ogg
+
+Logos de tecnologías
+  devicon 2.16.0, licencia MIT, https://devicon.dev
+  Cada marca pertenece a su dueño.
+
+Escena 3D: three.js, licencia MIT. Tipografía: Poppins, SIL Open Font License.

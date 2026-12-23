@@ -1,0 +1,65 @@
+---
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-900.css';
+import Greeting from '../components/Greeting.astro';
+import Interactions from '../components/Interactions.astro';
+import TreeStage from '../components/TreeStage.astro';
+import { publicFile } from '../ui/paths';
+
+const title = 'Feliz Navidad · 10Minds';
+const description = 'Gira el árbol de Navidad de 10Minds y encuentra tus lenguajes y frameworks favoritos.';
+const image = Astro.site ? new URL(publicFile('og.jpg'), Astro.site).href : publicFile('og.jpg');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050912" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={publicFile('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_BO" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body data-state="loading">
+    <main>
+      <h1>Feliz Navidad de parte de 10Minds</h1>
+      <TreeStage />
+    </main>
+    <Greeting message="Gracias por aprender con nosotros este año. Les deseamos una Navidad llena de ideas y curiosidad." />
+    <Interactions />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --night: #050912;
+    --cyan: #0ec3df;
+    --ice: #ebf3ff;
+    --muted: #c3d3ea;
+    --font: Poppins, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ice); font-family: var(--font); }
+  button {
+    min-width: 44px; height: 44px; padding: 0 14px; display: inline-grid; place-items: center;
+    border: 1px solid rgb(235 243 255 / .35); border-radius: 10px; background: rgb(0 48 102 / .8);
+    color: #fff; font: 600 14px var(--font); white-space: nowrap; cursor: pointer;
+  }
+  button:hover { background: #00458f; }
+  button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  button.primary { border-color: var(--cyan); background: var(--cyan); color: #04142b; }
+  button.primary:hover { background: #4fd8ed; }
+  /* The visible greeting is part of the 3D scene; this one is for screen readers and search. */
+  h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

@@ -1,0 +1,73 @@
+---
+import { publicFile } from '../ui/paths';
+
+interface Props { message: string }
+const { message } = Astro.props;
+---
+
+<footer>
+  <div class="text">
+    <p>{message}</p>
+    <p class="hint only-lit">Arrastra para girar. Toca lo que veas: esferas, regalos, perritas y computadoras. <a href={publicFile('creditos.txt')}>Créditos</a></p>
+  </div>
+
+  <div class="row only-dark">
+    <button type="button" id="light-up" class="primary">Encender el árbol</button>
+  </div>
+
+  <div class="row only-hanging">
+    <p id="hang-message" role="status"></p>
+    <button type="button" id="hang-for-me">Elegir por mí</button>
+    <button type="button" id="hang-cancel">Cancelar</button>
+  </div>
+
+  <div class="row only-lit">
+    <button type="button" id="hang" class="primary">Colgar una esfera</button>
+    <button type="button" id="sound" aria-label="Sonido">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500Z" fill="currentColor"></path>
+        <path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"></path>
+        <path class="off" d="m16 9.500 5 5m0-5-5 5"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="row only-lit or-flat">
+    <button type="button" id="left" aria-label="Girar a la izquierda">←</button>
+    <button type="button" id="right" aria-label="Girar a la derecha">→</button>
+    <button type="button" id="reset">Ver de frente</button>
+  </div>
+</footer>
+
+<style>
+  footer {
+    position: fixed; inset: auto 0 0; padding: 64px 40px 28px;
+    display: flex; align-items: flex-end; gap: 8px 16px;
+    background: linear-gradient(to top, rgb(5 9 18 / .94), rgb(5 9 18 / 0)); pointer-events: none;
+  }
+  .text { margin-right: auto; max-width: 48ch; }
+  p { margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+  .hint { margin-top: 4px; font-size: 14px; color: var(--muted); }
+  a { color: inherit; pointer-events: auto; }
+  a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .row { display: none; align-items: center; gap: 8px; }
+  .row button { pointer-events: auto; }
+  #hang-message { margin-right: 8px; font-size: 15px; }
+  .hint { visibility: hidden; }
+  :global([data-state='dark']) .only-dark,
+  :global([data-state='hanging']) .only-hanging,
+  :global([data-state='lit']) .only-lit,
+  :global([data-state='flat']) .or-flat { display: flex; visibility: visible; }
+  :global([data-state='lit']) .hint { display: block; }
+  #light-up { height: 52px; padding: 0 28px; font-size: 17px; }
+  .only-dark { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); }
+  #sound { padding: 0; width: 44px; }
+  #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+  @media (max-width: 1080px) {
+    footer { flex-wrap: wrap; justify-content: center; padding: 48px 16px 18px; text-align: center; }
+    .text { flex-basis: 100%; max-width: none; margin: 0 0 6px; }
+    p { font-size: 15px; }
+    .only-dark { position: static; transform: none; }
+    .only-hanging { flex-wrap: wrap; justify-content: center; }
+    #hang-message { flex-basis: 100%; margin: 0 0 4px; }
+  }
+</style>

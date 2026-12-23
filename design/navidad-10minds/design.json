@@ -1,0 +1,13 @@
+{
+  "title": "Feliz Navidad 10Minds",
+  "brief": "Árbol de Navidad 3D en three.js para 10Minds, en cubos al estilo de Más allá del copiloto: abeto de silueta natural, se gira solo con el cursor, oficina tecnológica de fondo, esferas de vidrio con logos de lenguajes y frameworks, logo de 10Minds en 3D y mensaje Feliz Navidad",
+  "artboards": [
+    {
+      "file": "01-abeto-oficina.html",
+      "title": "Abeto en la oficina",
+      "tradeoff": "Todo en cubos 3D como la referencia: abeto de silueta natural en una oficina tecnológica, con logos dentro de esferas de vidrio; menos esferas que un árbol clásico para que cada logo se lea",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

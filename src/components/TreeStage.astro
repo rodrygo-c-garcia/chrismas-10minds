@@ -1,0 +1,55 @@
+---
+import logo from '../assets/10minds-blanco.png?url';
+---
+
+<section class="stage" id="stage" aria-label="Árbol de Navidad de 10Minds">
+  <canvas
+    id="scene"
+    tabindex="0"
+    hidden
+    role="img"
+    aria-label="Árbol de Navidad hecho de cubos en una oficina tecnológica, con esferas de vidrio que llevan dentro logos como JavaScript, TypeScript, Java y NestJS, y el logo de 10Minds en la punta. Adelante se lee Feliz Navidad, entre dos perras: una negra y delgada, de orejas caídas, que camina, y una dálmata gordita. Al fondo, la señora de la limpieza trapea el piso. El árbol gira despacio; también puedes girarlo arrastrando o con las flechas del teclado."
+  ></canvas>
+  <div class="fallback" id="fallback">
+    <p id="note" role="status">Preparando el árbol…</p>
+    <div class="turntable" id="turntable" aria-hidden="true">
+      <svg viewBox="0 0 420 520"><use href="#flat-tree"></use></svg>
+      <svg viewBox="0 0 420 520"><use href="#flat-tree"></use></svg>
+    </div>
+    <svg class="defs" aria-hidden="true">
+      <defs>
+        <g id="flat-tree">
+          <rect x="196" y="420" width="28" height="50" fill="#4a3324"></rect>
+          <path d="M210 90 270 200 245 196 310 305 275 300 360 430 60 430 145 300 110 305 175 196 150 200Z" fill="#234a30"></path>
+          <circle cx="210" cy="58" r="50" fill="#003066"></circle>
+          <image href={logo} x="160" y="8" width="100" height="100"></image>
+          <text x="210" y="506" text-anchor="middle">Feliz Navidad</text>
+        </g>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<style>
+  .stage { position: fixed; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage.touchable { cursor: pointer; }
+  .stage.dragging { cursor: grabbing; }
+  .stage::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 68% 78% at 50% 48%, transparent 48%, rgb(5 9 18 / .7) 84%, var(--night) 100%);
+  }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+  canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--cyan); }
+  canvas[hidden], .fallback[hidden] { display: none; }
+  .fallback { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; }
+  .fallback p { position: absolute; top: 24px; margin: 0; font-size: 14px; color: var(--muted); }
+  .turntable { position: relative; width: min(420px, 70vw, 60vh); aspect-ratio: 42 / 52; transform-style: preserve-3d; transform: rotateY(var(--yaw, -20deg)); }
+  .turntable svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .turntable svg + svg { transform: rotateY(90deg); }
+  .defs { position: absolute; width: 0; height: 0; }
+  text { font: 900 44px var(--font); fill: #fff; }
+</style>
+
+<script>
+  import '../ui/app';
+</script>
