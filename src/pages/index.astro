@@ -2,7 +2,7 @@
 import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-600.css';
 import '@fontsource/poppins/latin-900.css';
-import Greeting from '../components/Greeting.astro';
+import Buttons from '../components/Buttons.astro';
 import Interactions from '../components/Interactions.astro';
 import TreeStage from '../components/TreeStage.astro';
 import { publicFile } from '../ui/paths';
@@ -35,7 +35,7 @@ const image = Astro.site ? new URL(publicFile('og.jpg'), Astro.site).href : publ
       <h1>Feliz Navidad de parte de 10Minds</h1>
       <TreeStage />
     </main>
-    <Greeting message="Gracias por aprender con nosotros este año. Les deseamos una Navidad llena de ideas y curiosidad." />
+    <Buttons />
     <Interactions />
   </body>
 </html>

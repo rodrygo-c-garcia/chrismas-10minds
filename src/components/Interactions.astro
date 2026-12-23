@@ -1,5 +1,6 @@
 ---
 import { technologies } from '../data/technologies';
+import { publicFile } from '../ui/paths';
 ---
 
 <aside id="bubble" hidden>
@@ -25,7 +26,7 @@ import { technologies } from '../data/technologies';
     ))}
   </ul>
   <footer>
-    <p id="picker-note"></p>
+    <p><span id="picker-note"></span> <a href={publicFile('creditos.txt')}>Créditos</a></p>
     <button type="button" id="remove-mine" hidden>Quitar mis esferas</button>
   </footer>
 </dialog>
@@ -72,6 +73,8 @@ import { technologies } from '../data/technologies';
   #picker li span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #f4f8ff; }
   #picker footer { min-height: 44px; }
   #picker footer button { flex: none; }
+  #picker footer a { color: inherit; }
+  #picker footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
   #picker footer p { margin: 0; font-size: 14px; color: var(--muted); }
 
   @media (max-width: 480px) {

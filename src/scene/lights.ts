@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { seeded, vec } from './kit';
+import { isPhone, seeded, vec } from './kit';
 
 export function addLights(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
-  scene.add(new THREE.HemisphereLight(0xb7cdf0, 0x5a4a3c, 0.95));
+  // The cheaper material of phones ignores the reflections of the room; this makes up for them.
+  scene.add(new THREE.HemisphereLight(0xb7cdf0, 0x5a4a3c, isPhone ? 1.25 : 0.95));
 
   const key = new THREE.DirectionalLight(0xffeedd, 2.3);
   key.position.set(-11, 17, 15);
   key.target.position.set(0, 5, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.setScalar(isPhone ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -24, right: 24, top: 17, bottom: -14, near: 3, far: 62 });
   key.shadow.normalBias = 0.05;
   key.shadow.bias = -0.0006;

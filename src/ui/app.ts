@@ -1,5 +1,5 @@
 import type { Object3D, Vector3Like } from 'three';
-import { technologies, type Technology } from '../data/technologies';
+import { HUNG_LIMIT, technologies, type Technology } from '../data/technologies';
 import { tips } from '../data/tips';
 import type { TreeScene } from '../scene';
 import { Controls } from '../scene/controls';
@@ -9,7 +9,6 @@ import { CALM, Patience, REPAIR } from './patience';
 import { read, Sound, write } from './sound';
 
 const HUNG_KEY = 'navidad-10minds:spheres';
-const HUNG_LIMIT = 12;
 /** loading: not ready · dark: lights off · lit: everything on · hanging: choosing a place · flat: no 3D */
 type State = 'loading' | 'dark' | 'lit' | 'hanging' | 'flat';
 
@@ -219,7 +218,7 @@ function hangHere(point: Vector3Like | null) {
   save();
   const { name } = chosen;
   stopHanging();
-  showBubble(sphere.ball, `¡${name} ya está en el árbol!`);
+  showBubble(sphere.body, `¡${name} ya está en el árbol!`);
 }
 
 /* ---- Touch, mouse and keyboard ---- */

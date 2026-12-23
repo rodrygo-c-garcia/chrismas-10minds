@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, seeded, vec, voxels, type Cell, type Size } from './kit';
+import { clamp, seeded, solid, vec, type Paint, type Size } from './kit';
 
 const rnd = seeded(88);
 
@@ -66,13 +66,14 @@ export class Clay {
     return this;
   }
 
-  build(parent: THREE.Object3D, material: THREE.Material) {
-    const has = (x: number, y: number, z: number) => this.slots.has(`${x},${y},${z}`);
-    const cells: Cell[] = [];
-    for (const { slot: [x, y, z], color } of this.slots.values()) {
-      const buried = has(x + 1, y, z) && has(x - 1, y, z) && has(x, y + 1, z) && has(x, y - 1, z) && has(x, y, z + 1) && has(x, y, z - 1);
-      if (!buried) cells.push([x * this.cube, y * this.cube, z * this.cube, color.clone().multiplyScalar(rnd.range(1 - this.grain, 1 + this.grain))]);
-    }
-    return voxels(parent, cells, material, [this.cube, this.cube, this.cube]);
+  build(parent: THREE.Object3D, material: Paint) {
+    const cubes = [...this.slots.values()].map(({ slot, color }) => ({
+      slot, color: color.clone().multiplyScalar(rnd.range(1 - this.grain, 1 + this.grain)),
+    }));
+    material.vertexColors = true;
+    const mesh = new THREE.Mesh(solid(cubes, [this.cube, this.cube, this.cube]), material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
   }
 }

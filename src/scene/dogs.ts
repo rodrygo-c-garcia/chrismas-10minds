@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Clay } from './clay';
+import { moving } from './compact';
 import { box, clamp, standard, type Size } from './kit';
 
 
@@ -55,8 +56,8 @@ function slimBlackDog() {
   const coat = standard(0xffffff, 0.48, 0, { emissive: 0x17161a, emissiveIntensity: 0.4 });
   const black = '#1b1a1d';
   const soft = '#29272b';
-  const dog = new THREE.Group();
-  const body = new THREE.Group(); // bobs with each step
+  const dog = moving(new THREE.Group());
+  const body = moving(new THREE.Group()); // bobs with each step
   dog.add(body);
   new Clay()
     .limb([0, 1.5, -0.8], [0, 1.56, -0.3], 0.27, 0.2, black) // hips to a narrow waist
@@ -66,7 +67,7 @@ function slimBlackDog() {
   addCollar(body, '#e0457b', [0, 1.98, 0.79], 0.25, 0.55);
 
   const part = (parent: THREE.Object3D, at: Size, clay: Clay) => {
-    const group = new THREE.Group();
+    const group = moving(new THREE.Group());
     group.position.set(...at);
     parent.add(group);
     clay.build(group, coat);
@@ -86,7 +87,7 @@ function slimBlackDog() {
     { leg: part(dog, [0.19, 1.42, -0.78], backLeg()), phase: 0 },
   ];
 
-  const head = new THREE.Group();
+  const head = moving(new THREE.Group());
   head.position.set(0, 2.28, 0.95);
   body.add(head);
   new Clay()
@@ -121,7 +122,7 @@ function chubbyDalmatian() {
   const coat = standard(0xffffff, 0.7);
   const white = '#ece9e2';
   const ink = '#1b1b21';
-  const dog = new THREE.Group();
+  const dog = moving(new THREE.Group());
   const body = new Clay()
     .ball([0, 1.36, -0.15], [0.82, 0.7, 1.15], white) // barrel
     .ball([0, 1.08, -0.15], [0.78, 0.58, 0.88], white) // round belly
@@ -138,7 +139,7 @@ function chubbyDalmatian() {
   body.spots(74, 0.08, 0.17, ink).build(dog, coat);
   addCollar(dog, '#d3122c', [0, 2.08, 0.99], 0.41, 0.5);
 
-  const head = new THREE.Group();
+  const head = moving(new THREE.Group());
   head.position.set(0, 2.4, 1.14);
   dog.add(head);
   new Clay()
@@ -152,7 +153,7 @@ function chubbyDalmatian() {
   box(head, tongue, [0.15, 0.24, 0.06], [0, -0.22, 0.76], false).rotation.x = -0.15;
   addBow(head, '#d3122c', [-0.34, 0.52, 0.12]).rotation.z = 0.35;
 
-  const tail = new THREE.Group();
+  const tail = moving(new THREE.Group());
   tail.position.set(0, 1.62, -1.2);
   dog.add(tail);
   new Clay().limb([0, 0, 0], [0, 0.3, -0.35], 0.12, 0.09, white).limb([0, 0.3, -0.35], [0, 0.8, -0.42], 0.09, 0.05, white)

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { moving } from './compact';
 import { box, seeded, standard } from './kit';
 
 const rnd = seeded(5);
@@ -27,7 +28,7 @@ export function addGifts(scene: THREE.Scene): Gift[] {
     box(group, inside, [w * 0.88, 0.02, d * 0.88], [0, cut + 0.005, 0], false);
 
     // The lid turns on its back edge.
-    const lid = new THREE.Group();
+    const lid = moving(new THREE.Group());
     lid.position.set(0, cut, -d / 2);
     group.add(lid);
     const top = h - cut;

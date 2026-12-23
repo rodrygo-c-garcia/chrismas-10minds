@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import brandLogoUrl from '../assets/10minds-blanco.png?url';
-import { technologies, type Technology } from '../data/technologies';
+import { HUNG_LIMIT, technologies, type Technology } from '../data/technologies';
 import { addSign, addTopper, SIGN_FONT } from './brand';
 import { CAROL_SECONDS } from '../data/carol';
+import { compact, moving } from './compact';
 import type { ScreenMode } from './computers';
 import type { Controls } from './controls';
 import { addDogs, type DogName } from './dogs';
 import { addCleaner } from './cleaner';
 import { confetti, smoke, sparks, type Effect } from './effects';
 import { addGifts, moveLid } from './gifts';
-import { clamp, loadImage, vec } from './kit';
+import { clamp, isPhone, loadImage, vec } from './kit';
 import { addLights } from './lights';
 import { addOffice } from './office';
 import { Ornaments, type Sphere } from './ornaments';
@@ -17,6 +18,10 @@ import { addTree, envelope, sphereRadius, type Hook } from './tree';
 
 const FOV = 32;
 const VIEW = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)); // visible height per unit of distance
+/** Milliseconds between shadow updates and sharpness, from the best level to the lightest. */
+const LEVELS = isPhone
+  ? [{ shadows: 120, sharpness: 1.6 }, { shadows: 300, sharpness: 1.3 }, { shadows: 1200, sharpness: 1 }]
+  : [{ shadows: 50, sharpness: 2 }, { shadows: 200, sharpness: 1.25 }, { shadows: 1200, sharpness: 0.8 }];
 const LIGHT_UP = 3.6; // seconds the lights take to climb the tree
 
 export type Target =
@@ -53,20 +58,24 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
   const sign = addSign(scene);
   const dogs = addDogs(scene);
   const cleaner = addCleaner(scene);
-  const tree = new THREE.Group(); // turns on its own and with the visitor's drag
+  const tree = moving(new THREE.Group()); // turns on its own and with the visitor's drag
   tree.position.y = 0.35;
   scene.add(tree);
   const { hooks, needles } = addTree(tree, uniforms);
-  const ornaments = new Ornaments(tree, hooks, technologies, logos);
+  const ornaments = new Ornaments(tree, hooks, technologies, logos, HUNG_LIMIT);
   const topper = addTopper(tree, brandLogo);
+  compact(scene);
 
   let distance = 0;
   let request = 0;
   let last = 0;
   let drawn = 0;
   let turned: number | null = null;
-  let quality = 1;
-  let slowFrames = 0;
+  let level = 0;
+  let pace = 16; // average milliseconds between frames
+  let measured = 0;
+  let staleShadows = true;
+  let shadowsAt = -Infinity;
   let lost = false;
   let follower: Follower | null = null;
   let nextFront = 0;
@@ -89,7 +98,7 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
         return t < 1;
       });
     }
-    renderer.shadowMap.needsUpdate = true;
+    staleShadows = true;
     wake();
   }
 
@@ -104,7 +113,7 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
   function resize() {
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level]!.sharpness));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -122,12 +131,12 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
     const gap = now - last;
     const dt = Math.min(0.05, gap / 1000);
     last = now;
-    // Weak GPU: lower the resolution in steps instead of letting the turn stutter.
-    if (gap < 1000) {
-      slowFrames = gap > 45 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-      if (slowFrames > 14 && quality > 0.5) {
-        slowFrames = 0;
-        quality *= 0.8;
+    // Slow device: update shadows less often and draw fewer pixels, one level at a time.
+    if (gap < 250) {
+      pace += (gap - pace) * 0.05;
+      if (++measured > 60 && pace > 26 && level < LEVELS.length - 1) {
+        level++;
+        measured = 0;
         resize();
       }
     }
@@ -139,25 +148,31 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
     // Untouched, everything moves slowly, so about 30 fps is enough.
     if (still || active || now - drawn > 30) {
       drawn = now;
-      draw();
+      draw(now);
     }
     if (!still || active) wake();
   }
 
-  function draw() {
+  function draw(now: number) {
     const { yaw, pitch, zoom } = controls;
     const d = distance * zoom;
     const y = 5.15 + (1 - Math.min(1, zoom)) * 2.5;
     camera.position.set(0, y + Math.sin(pitch) * d, Math.cos(pitch) * d);
     camera.lookAt(0, y, 0);
-    if (dogs.animate(uniforms.time.value)) renderer.shadowMap.needsUpdate = true;
+    if (dogs.animate(uniforms.time.value)) staleShadows = true;
     cleaner.animate(uniforms.time.value, controls.reducedMotion.matches);
     if (turned !== yaw) {
       turned = yaw;
       tree.rotation.y = -yaw;
       topper.group.rotation.y = yaw - 0.85 * Math.sin(yaw); // tilts with the turn, never edge-on
       ornaments.face(yaw);
+      staleShadows = true;
+    }
+    // Shadows cost as much as the picture itself, and nobody misses a few of their updates.
+    if (staleShadows && (controls.reducedMotion.matches || now - shadowsAt >= LEVELS[level]!.shadows)) {
       renderer.shadowMap.needsUpdate = true;
+      staleShadows = false;
+      shadowsAt = now;
     }
     renderer.render(scene, camera);
     if (follower) {
@@ -199,12 +214,10 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
     pick(clientX: number, clientY: number): Target | null {
       const { left, top, width, height } = stage.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2), camera);
-      const spheres = new Map<THREE.Object3D, Sphere>(ornaments.spheres.map((s) => [s.ball, s]));
-      const [hit] = raycaster.intersectObjects([needles, ...targets.keys(), ...spheres.keys()], false)
+      const [hit] = raycaster.intersectObjects([needles, ...targets.keys(), ornaments.balls], false)
         .filter(({ object }) => object !== cleaner.touch || cleaner.inView);
       if (!hit) return null;
-      const sphere = spheres.get(hit.object);
-      if (sphere) return { kind: 'sphere', sphere };
+      if (hit.object === ornaments.balls) return { kind: 'sphere', sphere: ornaments.spheres[hit.instanceId!]! };
       if (hit.object === needles) return { kind: 'tree', point: tree.worldToLocal(hit.point.clone()) };
       return targets.get(hit.object)!;
     },
@@ -227,7 +240,7 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
 
     touchSphere(sphere: Sphere) {
       play(1.8, (t) => ornaments.swing(sphere, t));
-      return sphere.ball;
+      return sphere.body;
     },
 
     /** Opens a closed gift or closes an open one. */
@@ -321,7 +334,10 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
       if (ornaments.blocked(hook)) return null;
       const sphere = ornaments.hang(technology, hook);
       sphere.badge.rotation.y = controls.yaw;
-      play(0.45, (t) => sphere.pivot.scale.setScalar(radius * (t < 1 ? Math.sin(t * 2.2) / Math.sin(2.2) : 1)));
+      play(0.45, (t) => {
+        sphere.pivot.scale.setScalar(radius * (t < 1 ? Math.max(0.01, Math.sin(t * 2.2) / Math.sin(2.2)) : 1));
+        ornaments.place();
+      });
       return sphere;
     },
 
@@ -340,7 +356,7 @@ export async function startScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
 
     remove(sphere: Sphere) {
       ornaments.remove(sphere);
-      renderer.shadowMap.needsUpdate = true;
+      staleShadows = true;
       wake();
     },
 

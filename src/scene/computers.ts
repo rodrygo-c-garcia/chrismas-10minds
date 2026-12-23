@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { moving } from './compact';
 import { box, put, seeded, standard, texture } from './kit';
 
 /** What a screen shows. home is the picture it had before the last touch. */
@@ -124,6 +125,7 @@ export type Pictures = ReturnType<typeof drawPictures>;
 
 function computer(group: THREE.Group, start: THREE.Texture, touch: THREE.Mesh, starts: number): Computer {
   touch.visible = false; // still found by touch
+  moving(group);
   const screen = new THREE.MeshBasicMaterial({ map: start, toneMapped: false, color: 0xd8d8d8 });
   return { group, touch, screen, mode: 'home', picture: start, starts };
 }

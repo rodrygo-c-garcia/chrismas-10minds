@@ -17,6 +17,10 @@ Hecha con [Astro](https://astro.build), TypeScript y [three.js](https://threejs.
 | `pnpm build` | Genera el sitio en `dist/` |
 | `pnpm preview` | Muestra el resultado de `pnpm build` |
 
+## Rendimiento
+
+Lo que más cuesta en un celular es la cantidad de piezas que se dibujan, no su tamaño. Por eso `compact()` une todo lo que está quieto en pocas piezas. Si agregas algo que se mueve por su cuenta, márcalo con `moving()` o quedará pegado a lo que tiene alrededor.
+
 ## Publicación
 
 Cada `git push` a `master` publica el sitio en GitHub Pages: <https://rodrygo-c-garcia.github.io/chrismas-10minds/>. El flujo está en `.github/workflows/deploy.yml`; antes de publicar corre las pruebas y revisa los tipos, y si algo falla el sitio anterior sigue en línea.
@@ -31,7 +35,7 @@ SITE_URL=https://navidad.ejemplo.org BASE_PATH=/ pnpm build
 
 | Quiero cambiar | Archivo |
 | --- | --- |
-| El mensaje, el título o la descripción | `src/pages/index.astro` |
+| El título y la descripción | `src/pages/index.astro` |
 | Los logos de las esferas | Agrega o quita un SVG en `src/assets/logos/`. Debe tener `width` y `height`. |
 | El nombre y la frase de cada tecnología | `src/data/technologies.ts` |
 | Los consejos de los regalos | `src/data/tips.ts` |
@@ -48,6 +52,7 @@ SITE_URL=https://navidad.ejemplo.org BASE_PATH=/ pnpm build
 | El villancico | `src/data/carol.ts` |
 | El logo de la punta y "Feliz Navidad" | `src/scene/brand.ts` |
 | El giro y el zoom | `src/scene/controls.ts` |
+| La calidad en celulares y equipos lentos | `LEVELS` en `src/scene/index.ts` |
 
 `public/og.jpg` es una captura de la página: conviene renovarla si cambia la escena. `design/` guarda el prototipo original y no se publica.
 

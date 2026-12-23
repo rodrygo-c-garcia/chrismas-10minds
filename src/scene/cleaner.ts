@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Clay } from './clay';
+import { moving } from './compact';
 import { box, clamp, standard, unitBox, vec, type Size } from './kit';
 
 const SPEED = 1.5; // units per second
@@ -15,7 +16,7 @@ const TROUSERS = '#1a1a20';
 
 /** A gentle face in finer cubes: flat and smooth, with every feature resting on the front. */
 function buildHead() {
-  const head = new THREE.Group();
+  const head = moving(new THREE.Group());
   const fine = 0.048;
   // Skin glows a little and takes no shadows, so the face is always clear and even.
   const skin = standard(0xffffff, 0.9, 0, { emissive: 0x6b4330, emissiveIntensity: 0.38 });
@@ -44,7 +45,7 @@ function buildHead() {
   const lips = flat('#a84f49');
   const nose = flat('#bd8360');
   const eyes = [-1, 1].map((side) => {
-    const eye = new THREE.Group();
+    const eye = moving(new THREE.Group());
     eye.position.set(side * 0.19, 0.44, FRONT);
     head.add(eye);
     box(eye, iris, [0.1, 0.15, 0.03], [0, 0, 0], false);
@@ -60,7 +61,7 @@ function buildHead() {
   box(head, lips, [0.18, 0.035, 0.03], [0, 0.19, FRONT], false);
   box(head, nose, [0.07, 0.045, 0.05], [0, 0.335, FRONT], false);
 
-  const ponytail = new THREE.Group();
+  const ponytail = moving(new THREE.Group());
   ponytail.position.set(0, 0.8, -0.5);
   head.add(ponytail);
   new Clay(fine, 0.05)
@@ -74,9 +75,9 @@ function buildHead() {
 /** The woman who cleans the office: pale blue polo shirt, black trousers and a ponytail. */
 function buildCleaner() {
   const cloth = standard(0xffffff, 0.8);
-  const person = new THREE.Group();
+  const person = moving(new THREE.Group());
   const part = (parent: THREE.Object3D, at: Size, clay: Clay) => {
-    const group = new THREE.Group();
+    const group = moving(new THREE.Group());
     group.position.set(...at);
     parent.add(group);
     clay.build(group, cloth);
@@ -107,7 +108,7 @@ function buildCleaner() {
   const mop = part(person, [0, 0, 0], new Clay()
     .ball([0, 0.1, 0], [0.48, 0.13, 0.34], '#dfe7ef')
     .ball([0, 0.2, 0], [0.24, 0.12, 0.18], '#c3cfdb'));
-  const handle = box(person, standard(0x0ec3df, 0.5), [0.09, 1, 0.09], [0, 0, 0]);
+  const handle = moving(box(person, standard(0x0ec3df, 0.5), [0.09, 1, 0.09], [0, 0, 0]));
 
   const touch = box(person, cloth, [1.8, 5, 3], [0, 2.5, 0.8], false);
   touch.visible = false; // still found by touch

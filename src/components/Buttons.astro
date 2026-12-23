@@ -1,16 +1,4 @@
----
-import { publicFile } from '../ui/paths';
-
-interface Props { message: string }
-const { message } = Astro.props;
----
-
 <footer>
-  <div class="text">
-    <p>{message}</p>
-    <p class="hint only-lit">Arrastra para girar. Toca lo que veas: esferas, regalos, perritas y computadoras. <a href={publicFile('creditos.txt')}>Créditos</a></p>
-  </div>
-
   <div class="row only-dark">
     <button type="button" id="light-up" class="primary">Encender el árbol</button>
   </div>
@@ -41,33 +29,23 @@ const { message } = Astro.props;
 <style>
   footer {
     position: fixed; inset: auto 0 0; padding: 64px 40px 28px;
-    display: flex; align-items: flex-end; gap: 8px 16px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 8px 16px;
     background: linear-gradient(to top, rgb(5 9 18 / .94), rgb(5 9 18 / 0)); pointer-events: none;
   }
-  .text { margin-right: auto; max-width: 48ch; }
-  p { margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
-  .hint { margin-top: 4px; font-size: 14px; color: var(--muted); }
-  a { color: inherit; pointer-events: auto; }
-  a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  p { margin: 0; line-height: 1.5; text-wrap: pretty; }
   .row { display: none; align-items: center; gap: 8px; }
   .row button { pointer-events: auto; }
   #hang-message { margin-right: 8px; font-size: 15px; }
-  .hint { visibility: hidden; }
   :global([data-state='dark']) .only-dark,
   :global([data-state='hanging']) .only-hanging,
   :global([data-state='lit']) .only-lit,
-  :global([data-state='flat']) .or-flat { display: flex; visibility: visible; }
-  :global([data-state='lit']) .hint { display: block; }
+  :global([data-state='flat']) .or-flat { display: flex; }
   #light-up { height: 52px; padding: 0 28px; font-size: 17px; }
-  .only-dark { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); }
   #sound { padding: 0; width: 44px; }
   #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
   @media (max-width: 1080px) {
-    footer { flex-wrap: wrap; justify-content: center; padding: 48px 16px 18px; text-align: center; }
-    .text { flex-basis: 100%; max-width: none; margin: 0 0 6px; }
-    p { font-size: 15px; }
-    .only-dark { position: static; transform: none; }
-    .only-hanging { flex-wrap: wrap; justify-content: center; }
+    footer { padding: 48px 16px 18px; text-align: center; }
+      .only-hanging { flex-wrap: wrap; justify-content: center; }
     #hang-message { flex-basis: 100%; margin: 0 0 4px; }
   }
 </style>

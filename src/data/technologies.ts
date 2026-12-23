@@ -1,3 +1,6 @@
+/** Spheres each visitor may hang. */
+export const HUNG_LIMIT = 12;
+
 /** What each sphere says. The key is the name of the SVG in src/assets/logos. */
 const DETAILS: Record<string, { name: string; line: string }> = {
   angular: { name: 'Angular', line: 'Un framework completo, creado por Google, para aplicaciones web.' },

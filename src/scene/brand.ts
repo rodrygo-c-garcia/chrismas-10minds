@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { measure, raster, seeded, standard, unitBox, vec, voxels, type Cell } from './kit';
+import { moving } from './compact';
+import { measure, raster, seeded, solid, standard, unitBox, vec, voxels, type Cell, type Size } from './kit';
 import { TREE_HEIGHT } from './tree';
 
 export const SIGN_FONT = '900 23px Poppins';
@@ -12,13 +13,11 @@ export function addTopper(tree: THREE.Group, image: HTMLImageElement) {
   const radius = 1.28;
   const u = (radius * 2) / grid;
   const pixel = raster(grid, grid, (g) => g.drawImage(image, 0, 0, grid, grid));
-  const relief: Cell[] = [];
+  const relief: { slot: Size; color: string }[] = [];
   for (let y = 0; y < grid; y++) {
     for (let x = 0; x < grid; x++) {
       if (pixel(x, y)[3] <= 105) continue;
-      const px = (x + 0.5 - grid / 2) * u;
-      const py = (grid / 2 - y - 0.5) * u;
-      relief.push([px, py, 0.2, '#fff'], [-px, py, -0.2, '#fff']);
+      relief.push({ slot: [x, -y, 0], color: '#fff' });
     }
   }
   const disc: Cell[] = [];
@@ -28,12 +27,18 @@ export function addTopper(tree: THREE.Group, image: HTMLImageElement) {
       if (Math.hypot(px, py) < radius * 0.985) disc.push([px, py, 0, new THREE.Color('#002a5c').multiplyScalar(rnd.range(0.85, 1.15))]);
     }
   }
-  const topper = new THREE.Group();
+  const topper = moving(new THREE.Group());
   topper.position.y = TREE_HEIGHT + 1.3;
   tree.add(topper);
   voxels(topper, disc, standard(0xffffff, 0.55, 0, { emissive: 0x003066, emissiveIntensity: 0.25 }), [u * 2.94, u * 2.94, 0.3]);
   const white = standard(0xffffff, 0.5, 0, { emissive: 0xdcecff });
-  voxels(topper, relief, white, [u * 0.96, u * 0.96, 0.12]);
+  const face = solid(relief, [u, u, 0.12]).translate((0.5 - grid / 2) * u, (grid / 2 - 0.5) * u, 0.2);
+  for (const turn of [0, Math.PI]) {
+    const side = moving(new THREE.Mesh(face, white)); // kept apart: its light changes
+    side.rotation.y = turn;
+    side.receiveShadow = true;
+    topper.add(side);
+  }
   return {
     group: topper,
     light(power: number) { white.emissiveIntensity = 0.04 + 0.46 * power; },

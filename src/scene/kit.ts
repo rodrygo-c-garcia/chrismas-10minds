@@ -24,12 +24,61 @@ export function seeded(seed: number) {
 
 export const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
-export const standard = (
+/** Phones get simpler lighting: weaker graphics card, smaller screen. */
+export const isPhone = matchMedia('(pointer: coarse)').matches;
+
+export type Paint = THREE.MeshStandardMaterial | THREE.MeshLambertMaterial | THREE.MeshBasicMaterial;
+
+/** A plain surface. On phones it uses a cheaper material that looks almost the same. */
+export function standard(
   color: THREE.ColorRepresentation,
   roughness = 0.6,
   metalness = 0,
-  more: THREE.MeshStandardMaterialParameters = {},
-) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
+  more: THREE.MeshLambertMaterialParameters = {},
+): THREE.MeshStandardMaterial | THREE.MeshLambertMaterial {
+  return isPhone
+    ? new THREE.MeshLambertMaterial({ color, ...more })
+    : new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
+}
+
+const SIDES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const;
+
+/** Joins cubes of a grid into one shape, leaving out the faces nobody can see. */
+export function solid(cubes: { slot: Size; color: THREE.ColorRepresentation }[], size: Size) {
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const taken = new Set(cubes.map(({ slot }) => key(...slot)));
+  const position: number[] = [];
+  const normal: number[] = [];
+  const color: number[] = [];
+  const index: number[] = [];
+  const tint = new THREE.Color();
+  for (const { slot, color: paint } of cubes) {
+    tint.set(paint);
+    for (const side of SIDES) {
+      if (taken.has(key(slot[0] + side[0], slot[1] + side[1], slot[2] + side[2]))) continue;
+      const axis = side.findIndex((n) => n !== 0);
+      const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+      const first = position.length / 3;
+      for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const) {
+        const corner = [0, 0, 0];
+        corner[axis] = side[axis]! / 2;
+        corner[u] = a;
+        corner[v] = b;
+        position.push(...corner.map((n, i) => (slot[i]! + n) * size[i]!));
+        normal.push(...side);
+        color.push(tint.r, tint.g, tint.b);
+      }
+      const order = side[axis]! > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      index.push(...order.map((n) => first + n));
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  geometry.setIndex(index);
+  return geometry;
+}
 
 export function put(
   parent: THREE.Object3D,

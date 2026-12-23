@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { CAROL_SECONDS, carol, starts } from '../data/carol';
 import { addLaptop, addMonitor, drawPictures, type Computer, type Pictures } from './computers';
-import { box, clamp, put, radialGlow, seeded, standard, texture, vec, voxels, type Cell } from './kit';
+import { moving } from './compact';
+import { box, clamp, isPhone, put, radialGlow, seeded, standard, texture, vec, voxels, type Cell } from './kit';
 
 // Scale: one metre is about 3.3 units.
 const WALL_Z = -17;
@@ -180,6 +181,7 @@ function addChair(desk: THREE.Group, fabric: THREE.Material): Chair {
   }
   const touch = box(chair, dark, [1.7, 3.6, 1.7], [0, 1.8, 0.1], false);
   touch.visible = false; // still found by touch
+  moving(chair);
   return { group: chair, touch, rest: chair.rotation.y };
 }
 
@@ -262,8 +264,10 @@ function addLamps(scene: THREE.Scene) {
     const glow = new THREE.Sprite(halo);
     glow.scale.setScalar(6);
     glow.position.set(x, 10.3, z);
+    scene.add(glow);
+    if (isPhone) continue; // the glow is enough on a small screen
     const light = new THREE.PointLight(0xffcf96, 34, 13, 1.8);
     light.position.set(x, 9.6, z + 0.4);
-    scene.add(glow, light);
+    scene.add(light);
   }
 }
